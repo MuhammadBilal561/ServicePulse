@@ -136,6 +136,35 @@ Incident is the table row plus `service_name`, newest `started_at` first. `event
 the `incident_events` rows, oldest first. The model only allows automatic `opened` and
 `resolved` events, so there is no endpoint to open, acknowledge or resolve one.
 
+### Incident rules
+
+The backend applies these to each service, in the order of `checked_at`:
+
+| Rule | Value | What is stored |
+|---|---|---|
+| Open | **3 failed checks in a row** | `started_at` and `first_failure_result_id` come from the first of them, `detected_at` and `opened_by_result_id` from the third |
+| Resolve | **2 successful checks in a row** | `resolved_at` and `resolved_by_result_id` come from the second |
+
+- A success restarts the count of failures, and a failure restarts the count of successes.
+- After a single success the incident is still `open`. If the next check fails, the same
+  incident continues.
+- A service has at most one open incident. After it is resolved, a new one needs three new failures.
+- The service's `current_status` follows its latest check, so it can be `healthy` while the
+  incident is still waiting for its second success.
+
+### Checks during maintenance
+
+A check made while an active maintenance window covers its `checked_at` is stored with
+`is_maintenance` set to true. Checks keep running and stay in the check history, but:
+
+- They never open an incident, however many fail.
+- They never resolve one, however many succeed. An incident that was open before the window stays open.
+- They are skipped in both counts and do not restart them. Two failures before a window and one
+  after it are three in a row.
+- They are left out of availability, response times and `current_status`.
+
+Cancelled windows (`is_active` is false) have no effect.
+
 ## 7. Maintenance windows
 
 | Method | Path | Body or query | Success |
@@ -164,6 +193,33 @@ MaintenanceWindow is the table row plus `service_name`, newest `starts_at` first
 - A rule adds `service_name` and `channel_name`. The same service, channel and event
   twice returns `409`. The channel and the service must belong to the same user.
 - A log adds `service_name` and `channel_name`, newest `created_at` first.
+
+### Required before webhook delivery: SSRF protection
+
+A webhook makes the backend send a request to an address that a user typed. Without
+protection, a user could point it at the database, other internal services or a cloud
+metadata address (server-side request forgery, SSRF).
+
+The form only accepts `https://` addresses without a user name or password. That helps
+people to avoid mistakes. **It is not protection**, because anyone can call the API without
+the form. **Webhook delivery must not be switched on until the backend does all of this:**
+
+1. **Check the address again** when a channel is created or changed, and return `422` on
+   `config` if it fails: `https` only, no user name or password, port 443 only.
+2. **Check where the name leads** before every delivery, not only on save. Refuse the delivery
+   if any resolved IPv4 or IPv6 address is not public: loopback, private, link-local
+   (which includes `169.254.169.254`), shared (`100.64.0.0/10`), multicast, reserved or
+   unspecified. Check IPv4 addresses inside IPv6 ones too.
+3. **Connect to the address that was checked**, so that the name can't lead elsewhere a moment
+   later (DNS rebinding). Still verify the TLS certificate against the host name.
+4. **Do not follow redirects.** Count one as a failed delivery.
+5. **Limit each request:** short timeouts, a small maximum response size, and no internal
+   headers or credentials.
+6. **Do not show the response.** `error_message` may hold a short reason such as the status
+   code, never the response body or an internal address.
+7. **Test it** with loopback, private, metadata, IPv6, redirect and rebinding cases.
+
+If the network allows it, also block the delivery process from reaching internal addresses.
 
 ## 9. Analytics
 
@@ -200,7 +256,8 @@ These are assumptions for the backend developer to confirm:
 2. **CORS:** the backend has no CORS setup. In development Vite proxies `/api` and
    `/health`. In production use the same origin, or allow the frontend origin.
 3. **Availability** leaves out maintenance checks.
-4. **Incident threshold:** how many failures in a row open an incident. The demo data
-   uses 3. The frontend does not depend on the number.
+4. **Maintenance and the counts:** the incident thresholds in section 6 are approved. Still to
+   confirm is that maintenance checks are skipped in the counts. The alternative is that a
+   window restarts them.
 5. **Deactivating a group** does not change its services. It only stops new ones being added.
 6. **Targets:** where the approved list comes from, as there is no table for it.

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { createDb } from './db'
+import { createDb, seedIncidents } from './db'
 import { parseAreas } from './handlers'
 
 const db = createDb()
@@ -19,6 +19,52 @@ test('incidents follow the database constraints', () => {
   }
   const open = db.incidents.filter((i) => i.status === 'open').map((i) => i.service_id)
   expect(open).toEqual([2])
+})
+
+/** Replaces the seeded checks of service 1: F failed, S succeeded, m and M the same during maintenance. */
+function incidentsFrom(results: string) {
+  const own = createDb()
+  const sample = own.checks[0]
+  own.checks = [...results].map((letter, index) => ({
+    ...sample,
+    service_id: 1,
+    result_id: index + 1,
+    checked_at: new Date(Date.UTC(2026, 0, 1, 0, index)).toISOString(),
+    is_success: letter === 'S' || letter === 'M',
+    is_maintenance: letter.toLowerCase() === 'm',
+  }))
+  own.incidents = []
+  own.events = []
+  seedIncidents(own)
+  return own.incidents.map((i) => [i.first_failure_result_id, i.opened_by_result_id, i.resolved_by_result_id])
+}
+
+test.each([
+  ['two failures open nothing', 'FFSS', []],
+  ['a success in between restarts the count of failures', 'FFSFF', []],
+  ['the third failure in a row opens an incident', 'SFFF', [[2, 4, null]]],
+  ['one success does not resolve it', 'FFFS', [[1, 3, null]]],
+  ['the second success in a row resolves it', 'FFFSS', [[1, 3, 5]]],
+  ['a failure in between restarts the count of successes', 'FFFSFS', [[1, 3, null]]],
+  ['a failure after one success stays in the same incident', 'FFFSFFFSS', [[1, 3, 9]]],
+  [
+    'a new incident needs three new failures',
+    'FFFSSFFSFFF',
+    [
+      [1, 3, 5],
+      [9, 11, null],
+    ],
+  ],
+  ['maintenance failures never open an incident', 'mmmm', []],
+  ['maintenance successes never resolve one', 'FFFMM', [[1, 3, null]]],
+  ['maintenance checks are skipped, so both counts carry on after them', 'FFmMFSmMS', [[1, 5, 9]]],
+])('%s (%s)', (_rule, results, expected) => {
+  expect(incidentsFrom(results)).toEqual(expected)
+})
+
+test('a resolved incident is explained in its last event', () => {
+  const last = db.events.findLast((e) => e.event_type === 'resolved')
+  expect(last?.description).toBe('2 checks succeeded in a row')
 })
 
 test('checks, settings, windows and logs follow the database constraints', () => {

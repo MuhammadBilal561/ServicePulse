@@ -41,8 +41,9 @@ test('a resolved incident shows its timeline and only its own checks', async () 
   )
   expect(await screen.findByText(`1 to 10 of ${expected.length}`)).toBeInTheDocument()
   const checks = await rows('Check results')
-  expect(checks[0]).toHaveTextContent('Success')
-  for (const row of checks.slice(1)) expect(row).toHaveTextContent('Failure')
+  // The two successes that resolved it, then the failures before them.
+  for (const row of checks.slice(0, 2)) expect(row).toHaveTextContent('Success')
+  for (const row of checks.slice(2)) expect(row).toHaveTextContent('Failure')
 })
 
 test('there is no way to resolve an incident by hand', async () => {

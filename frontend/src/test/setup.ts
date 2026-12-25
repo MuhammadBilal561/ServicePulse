@@ -15,6 +15,8 @@ export const server = setupServer(
   ...createHandlers(),
 )
 
+// MSW 3 renamed onUnhandledRequest to this. The old name is ignored, which would let
+// unmocked requests out to the network. src/test/setup.test.ts checks that they are blocked.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 beforeEach(() => resetDb())
 afterEach(() => {

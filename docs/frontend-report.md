@@ -29,7 +29,7 @@ stand-in that gives the same replies: health checks work, everything else is a 4
 
 | Check | Result |
 |---|---|
-| Unit and screen tests (`npm test`) | 97 passed |
+| Unit and screen tests (`npm test`) | 110 passed |
 | Browser tests in Chrome (`npm run test:e2e`) | 42 passed |
 | Type check, lint, production build | Passed |
 
@@ -46,7 +46,9 @@ All paths start with `/api/v1`. Shapes and rules are in the contract.
 3. **Monitoring:** `/services/{id}/monitor-config`, `/checks`
 4. **Incidents:** `/incidents`
 5. **Maintenance:** `/maintenance-windows`
-6. **Notifications:** `/notification-channels`, `/notification-rules`, `/notification-logs`
+6. **Notifications:** `/notification-channels`, `/notification-rules`, `/notification-logs`.
+   Webhook delivery needs the
+   [SSRF protection in the contract](api-contract.md#required-before-webhook-delivery-ssrf-protection) first.
 7. **Analytics:** `/analytics/summary`, `/timeseries`, `/services`, `/incidents`
 
 Each finished part can be switched from demo to real data by itself. The
@@ -58,6 +60,7 @@ Each finished part can be switched from demo to real data by itself. The
 - The backend needs CORS if the frontend is served from another origin.
 - Availability leaves out checks made during maintenance.
 - The list of approved targets has no table yet.
+- Maintenance checks are skipped when failures and successes in a row are counted.
 
 ## Known limits
 

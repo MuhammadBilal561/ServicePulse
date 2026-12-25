@@ -44,6 +44,7 @@ const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 const FAILURES_TO_OPEN = 3
+const SUCCESSES_TO_RESOLVE = 2
 
 const iso = (ms: number) => new Date(ms).toISOString()
 
@@ -320,32 +321,36 @@ function seedChecks(db: Db, seed: Seed, service_id: number, now: number) {
   }
 }
 
-function seedIncidents(db: Db) {
+/** Applies the incident rules in section 6 of docs/api-contract.md to the checks. */
+export function seedIncidents(db: Db) {
   for (const { service_id } of db.services) {
-    let run: Row<CheckResult>[] = []
+    let failures: Row<CheckResult>[] = []
+    let successes = 0
     let open: Row<Incident> | null = null
     for (const check of db.checks) {
       if (check.service_id !== service_id || check.is_maintenance) continue
       if (check.is_success) {
-        if (open) {
+        failures = []
+        successes++
+        if (open && successes === SUCCESSES_TO_RESOLVE) {
           open.status = 'resolved'
           open.resolved_at = check.checked_at
           open.resolved_by_result_id = check.result_id
+          open = null
         }
-        open = null
-        run = []
         continue
       }
-      run.push(check)
-      if (!open && run.length === FAILURES_TO_OPEN) {
+      successes = 0
+      failures.push(check)
+      if (!open && failures.length === FAILURES_TO_OPEN) {
         open = {
           incident_id: 0,
           service_id,
-          first_failure_result_id: run[0].result_id,
+          first_failure_result_id: failures[0].result_id,
           opened_by_result_id: check.result_id,
           resolved_by_result_id: null,
           status: 'open',
-          started_at: run[0].checked_at,
+          started_at: failures[0].checked_at,
           detected_at: check.checked_at,
           resolved_at: null,
         }
@@ -367,7 +372,12 @@ function seedIncidents(db: Db) {
       })
     add('opened', incident.opened_by_result_id, incident.detected_at, `${FAILURES_TO_OPEN} checks failed in a row`)
     if (incident.resolved_at && incident.resolved_by_result_id) {
-      add('resolved', incident.resolved_by_result_id, incident.resolved_at, 'A check succeeded again')
+      add(
+        'resolved',
+        incident.resolved_by_result_id,
+        incident.resolved_at,
+        `${SUCCESSES_TO_RESOLVE} checks succeeded in a row`,
+      )
     }
   })
 }
