@@ -5,14 +5,18 @@ import { api } from '../api'
 import { errorMessage } from '../api/client'
 import { queries, useSave } from '../api/queries'
 import type { Service } from '../api/types'
+import { AvailabilityChart, ResponseTimeChart } from '../charts/charts'
 import { CheckTable } from '../components/CheckTable'
 import { IncidentTable } from '../components/IncidentTable'
 import { ConfirmDialog } from '../components/Modal'
 import { QueryView } from '../components/QueryView'
+import { RangePicker } from '../components/RangePicker'
 import { ServiceStatusBadge } from '../components/StatusBadge'
 import { useToast } from '../components/toast-context'
 import { Alert, Button, ButtonLink, Card, Details, EmptyState, PageHeader, TextLink } from '../components/ui'
 import { formatDateTime, NONE } from '../lib/format'
+import { RANGE_VALUES } from '../lib/ranges'
+import { useFilters } from '../lib/useFilters'
 import { useIdParam } from '../lib/useIdParam'
 import { NotFoundPage } from './ErrorPages'
 import { MonitorSettings } from './MonitorSettings'
@@ -35,6 +39,30 @@ function RecentChecks({ serviceId }: { serviceId: number }) {
         }
       </QueryView>
     </Card>
+  )
+}
+
+function Trends({ serviceId }: { serviceId: number }) {
+  const filters = useFilters()
+  const range = filters.oneOf('range', RANGE_VALUES) ?? '24h'
+  const series = useQuery(queries.timeseries(range, serviceId))
+  return (
+    <section aria-labelledby="trends">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="trends" className="text-lg font-semibold">
+          Trends
+        </h2>
+        <RangePicker value={range} onChange={(value) => filters.set({ range: value })} />
+      </div>
+      <QueryView query={series}>
+        {(data) => (
+          <div className="grid gap-6 xl:grid-cols-2">
+            <AvailabilityChart data={data} />
+            <ResponseTimeChart data={data} />
+          </div>
+        )}
+      </QueryView>
+    </section>
   )
 }
 
@@ -119,6 +147,7 @@ function ServiceDetails({ service }: { service: Service }) {
           </Card>
           <MonitorSettings serviceId={service.service_id} />
         </div>
+        <Trends serviceId={service.service_id} />
         <ServiceIncidents serviceId={service.service_id} />
         <RecentChecks serviceId={service.service_id} />
       </div>

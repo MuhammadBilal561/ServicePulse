@@ -2,7 +2,7 @@ import type { RouteObject } from 'react-router'
 
 import { GuestOnly, RequireAuth } from './auth/guards'
 import { AppLayout } from './layout/AppLayout'
-import { Loading, PageHeader } from './components/ui'
+import { Loading } from './components/ui'
 import { CrashPage, NotFoundPage } from './pages/ErrorPages'
 
 export const routes: RouteObject[] = [
@@ -23,7 +23,11 @@ export const routes: RouteObject[] = [
           {
             element: <AppLayout />,
             children: [
-              { path: '/', element: <PageHeader title="Dashboard" /> },
+              { path: '/', lazy: async () => ({ Component: (await import('./pages/DashboardPage')).DashboardPage }) },
+              {
+                path: '/analytics',
+                lazy: async () => ({ Component: (await import('./pages/AnalyticsPage')).AnalyticsPage }),
+              },
               {
                 path: '/services',
                 lazy: async () => ({ Component: (await import('./pages/ServicesPage')).ServicesPage }),

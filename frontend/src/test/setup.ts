@@ -23,11 +23,6 @@ afterAll(() => server.close())
 
 // Browser features that jsdom lacks.
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true
 }

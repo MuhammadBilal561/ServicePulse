@@ -19,6 +19,7 @@
   --danger-soft: #fdecec;
   /* Status and chart colours come from a palette checked for colour blindness. */
   --good: #0aac23;
+  --good-soft: #a9dcb1;
   --critical: #dc3c3d;
   --warning: #fbb315;
   --neutral: #8a919c;
@@ -44,6 +45,7 @@
   --danger: #f59a9a;
   --danger-soft: #3a1717;
   --neutral: #8f8f8f;
+  --good-soft: #245c2d;
   --series-1: #338ced;
   --series-2: #e76624;
   --grid: #303030;

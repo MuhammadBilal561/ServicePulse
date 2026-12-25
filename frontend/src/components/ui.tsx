@@ -92,12 +92,12 @@ export function Card({ title, description, actions, flush, className = '', child
   return (
     <section aria-label={title} className={`min-w-0 rounded-lg border border-line bg-surface ${className}`}>
       {(title || actions) && (
-        <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-4 pb-3 sm:px-5">
+        <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3 sm:px-5">
           <div>
             {title && <h2 className="text-base font-semibold">{title}</h2>}
             {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
           </div>
-          {actions}
+          {actions && <div className="shrink-0">{actions}</div>}
         </div>
       )}
       <div className={flush ? '' : `px-4 pb-4 sm:px-5 sm:pb-5 ${title || actions ? '' : 'pt-4 sm:pt-5'}`}>
@@ -168,11 +168,22 @@ export function Details({ items }: { items: [string, ReactNode][] }) {
   )
 }
 
-export function StatTile({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
+interface StatTileProps {
+  label: string
+  value: ReactNode
+  note?: ReactNode
+  /** Marks a number that needs attention. */
+  alert?: boolean
+}
+
+export function StatTile({ label, value, note, alert }: StatTileProps) {
   return (
     <div className="min-w-0 rounded-lg border border-line bg-surface p-4">
       <p className="text-[13px] text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
+      <p className="mt-1 flex items-center gap-2 text-2xl font-semibold">
+        {value}
+        {alert && <CircleAlert role="img" aria-label="Needs attention" className="size-5 text-critical" />}
+      </p>
       {note && <p className="mt-1 text-[13px] text-muted">{note}</p>}
     </div>
   )
