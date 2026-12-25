@@ -6,6 +6,7 @@ import { errorMessage } from '../api/client'
 import { queries, useSave } from '../api/queries'
 import type { Service } from '../api/types'
 import { CheckTable } from '../components/CheckTable'
+import { IncidentTable } from '../components/IncidentTable'
 import { ConfirmDialog } from '../components/Modal'
 import { QueryView } from '../components/QueryView'
 import { ServiceStatusBadge } from '../components/StatusBadge'
@@ -30,6 +31,27 @@ function RecentChecks({ serviceId }: { serviceId: number }) {
             <CheckTable checks={page.items} />
           ) : (
             <EmptyState title="No checks yet">Results appear here after the first check.</EmptyState>
+          )
+        }
+      </QueryView>
+    </Card>
+  )
+}
+
+function ServiceIncidents({ serviceId }: { serviceId: number }) {
+  const incidents = useQuery(queries.incidents({ service_id: serviceId, page_size: 5 }))
+  return (
+    <Card
+      title="Recent incidents"
+      flush
+      actions={<TextLink to={`/incidents?service_id=${serviceId}`}>All incidents</TextLink>}
+    >
+      <QueryView query={incidents}>
+        {(page) =>
+          page.total ? (
+            <IncidentTable incidents={page.items} showService={false} />
+          ) : (
+            <EmptyState title="No incidents so far" />
           )
         }
       </QueryView>
@@ -75,6 +97,12 @@ function ServiceDetails({ service }: { service: Service }) {
         {!service.is_active && (
           <Alert tone="info">This service is deactivated, so it isn’t being checked. Its history is kept.</Alert>
         )}
+        {service.current_status === 'maintenance' && (
+          <Alert tone="info">
+            Maintenance is in progress, so failures don’t count.{' '}
+            <TextLink to={`/maintenance?service_id=${service.service_id}`}>See the window</TextLink>
+          </Alert>
+        )}
         {toggle.isError && !confirming && <Alert>{errorMessage(toggle.error)}</Alert>}
         <div className="grid gap-6 xl:grid-cols-2">
           <Card title="Details">
@@ -91,6 +119,7 @@ function ServiceDetails({ service }: { service: Service }) {
           </Card>
           <MonitorSettings serviceId={service.service_id} />
         </div>
+        <ServiceIncidents serviceId={service.service_id} />
         <RecentChecks serviceId={service.service_id} />
       </div>
       {confirming && (

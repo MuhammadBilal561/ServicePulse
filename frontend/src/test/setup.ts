@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom/vitest'
 
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 
 import { createHandlers, resetDb } from '../mocks/handlers'
+
+// The first test in a file also waits for its page's code to be compiled.
+configure({ asyncUtilTimeout: 5000 })
 
 export const server = setupServer(...createHandlers())
 

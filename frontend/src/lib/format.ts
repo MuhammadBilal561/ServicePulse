@@ -40,7 +40,7 @@ export function formatDuration(seconds: number | null) {
 export const secondsBetween = (from: string, to: string | number) =>
   (new Date(to).getTime() - new Date(from).getTime()) / 1000
 
-export function formatAgo(value: string, now = Date.now()) {
+export function formatAgo(value: string, now: number) {
   const seconds = secondsBetween(value, now)
   if (seconds < 45) return 'just now'
   if (seconds < 3600) return `${Math.max(1, Math.round(seconds / 60))} min ago`

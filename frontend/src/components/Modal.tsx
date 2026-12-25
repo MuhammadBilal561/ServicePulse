@@ -68,13 +68,23 @@ interface ConfirmProps {
   title: string
   children: ReactNode
   confirmLabel: string
+  dismissLabel?: string
   busy?: boolean
   error?: string | null
   onConfirm: () => void
   onClose: () => void
 }
 
-export function ConfirmDialog({ title, children, confirmLabel, busy, error, onConfirm, onClose }: ConfirmProps) {
+export function ConfirmDialog({
+  title,
+  children,
+  confirmLabel,
+  dismissLabel = 'Cancel',
+  busy,
+  error,
+  onConfirm,
+  onClose,
+}: ConfirmProps) {
   return (
     <Modal title={title} onClose={onClose}>
       <div className="space-y-4">
@@ -82,7 +92,7 @@ export function ConfirmDialog({ title, children, confirmLabel, busy, error, onCo
         {error && <Alert>{error}</Alert>}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {dismissLabel}
           </Button>
           <Button variant="danger" busy={busy} onClick={onConfirm}>
             {confirmLabel}

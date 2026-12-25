@@ -11,10 +11,12 @@ import { Pagination, Table, Td } from '../components/Table'
 import { ButtonLink, Card, EmptyState, PageHeader, TextLink } from '../components/ui'
 import { formatAgo, formatMs, NONE } from '../lib/format'
 import { useFilters } from '../lib/useFilters'
+import { useNow } from '../lib/useNow'
 
 const PAGE_SIZE = 20
 
 export function ServicesPage() {
+  const now = useNow()
   const filters = useFilters()
   const search = filters.get('search')
   // The address updates a moment later than this state, so clearing sets the text itself.
@@ -114,7 +116,7 @@ export function ServicesPage() {
                         <ServiceStatusBadge status={service.current_status} />
                         {!service.is_active && <p className="text-[13px] text-muted">Deactivated</p>}
                       </Td>
-                      <Td>{service.last_check ? formatAgo(service.last_check.checked_at) : NONE}</Td>
+                      <Td>{service.last_check ? formatAgo(service.last_check.checked_at, now) : NONE}</Td>
                       <Td numeric>{formatMs(service.last_check?.response_time_ms ?? null)}</Td>
                     </tr>
                   ))}

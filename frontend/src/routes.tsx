@@ -42,6 +42,22 @@ export const routes: RouteObject[] = [
               },
               { path: '/groups', lazy: async () => ({ Component: (await import('./pages/GroupsPage')).GroupsPage }) },
               { path: '/checks', lazy: async () => ({ Component: (await import('./pages/ChecksPage')).ChecksPage }) },
+              {
+                path: '/incidents',
+                lazy: async () => ({ Component: (await import('./pages/IncidentsPage')).IncidentsPage }),
+              },
+              {
+                path: '/incidents/:id',
+                lazy: async () => ({ Component: (await import('./pages/IncidentPage')).IncidentPage }),
+              },
+              {
+                path: '/maintenance',
+                lazy: async () => ({ Component: (await import('./pages/MaintenancePage')).MaintenancePage }),
+              },
+              {
+                path: '/notifications',
+                lazy: async () => ({ Component: (await import('./pages/NotificationsPage')).NotificationsPage }),
+              },
               { path: '*', element: <NotFoundPage /> },
             ],
           },
