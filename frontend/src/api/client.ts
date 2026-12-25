@@ -12,6 +12,8 @@ interface RequestOptions {
   signal?: AbortSignal
   /** Set to false for login and register, where a 401 is about the form. */
   auth?: boolean
+  /** Set to an empty string for the health checks, which live outside the versioned API. */
+  prefix?: string
 }
 
 export class ApiError extends Error {
@@ -63,9 +65,9 @@ function toApiError(status: number, payload: unknown): ApiError {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, query, signal, auth = true } = options
+  const { method = 'GET', body, query, signal, auth = true, prefix = API_PREFIX } = options
 
-  const url = new URL(`${BASE_URL}${API_PREFIX}${path}`, window.location.origin)
+  const url = new URL(`${BASE_URL}${prefix}${path}`, window.location.origin)
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value))
   }

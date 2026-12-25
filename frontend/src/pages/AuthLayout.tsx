@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import logo from '../favicon.svg'
+import { BackendStatus } from '../layout/BackendStatus'
 import { DemoBanner } from '../layout/DemoBanner'
 
 export function AuthLayout({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
@@ -18,6 +19,9 @@ export function AuthLayout({ title, children, footer }: { title: string; childre
           {children}
         </div>
         <p className="mt-4 text-center text-muted">{footer}</p>
+        <div className="mt-4 flex justify-center">
+          <BackendStatus />
+        </div>
       </main>
     </div>
   )

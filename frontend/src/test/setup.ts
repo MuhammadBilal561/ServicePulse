@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 
 import { cleanup, configure } from '@testing-library/react'
+import { http, HttpResponse } from 'msw/http'
 import { setupServer } from 'msw/node'
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 
@@ -9,7 +10,10 @@ import { createHandlers, resetDb } from '../mocks/handlers'
 // The first test in a file also waits for its page's code to be compiled.
 configure({ asyncUtilTimeout: 5000 })
 
-export const server = setupServer(...createHandlers())
+export const server = setupServer(
+  http.get('*/health/db', () => HttpResponse.json({ status: 'healthy' })),
+  ...createHandlers(),
+)
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 beforeEach(() => resetDb())

@@ -93,6 +93,10 @@ type Signal = AbortSignal | undefined
 
 /** Every backend call the app makes. Components never call fetch or build URLs. */
 export const api = {
+  system: {
+    /** Exists in the backend today. Answers 503 when the database is down. */
+    health: (signal?: Signal) => request<{ status: string }>('/health/db', { signal, auth: false, prefix: '' }),
+  },
   auth: {
     register: (body: { name: string; email: string; password: string }) =>
       request<User>('/auth/register', { method: 'POST', body, auth: false }),

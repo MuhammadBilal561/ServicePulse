@@ -17,6 +17,8 @@ async function allServices(signal: AbortSignal) {
 }
 
 export const queries = {
+  health: () =>
+    queryOptions({ queryKey: ['health'], queryFn: ({ signal }) => api.system.health(signal), refetchInterval: 60_000 }),
   groups: () => queryOptions({ queryKey: ['groups'], queryFn: ({ signal }) => api.groups.list(signal) }),
   targets: () => queryOptions({ queryKey: ['targets'], queryFn: ({ signal }) => api.targets.list(signal) }),
   allServices: () => queryOptions({ queryKey: ['services', 'all'], queryFn: ({ signal }) => allServices(signal) }),

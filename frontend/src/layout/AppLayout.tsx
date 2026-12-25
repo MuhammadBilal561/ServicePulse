@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { Modal } from '../components/Modal'
 import logo from '../favicon.svg'
+import { BackendStatus } from './BackendStatus'
 import { DemoBanner } from './DemoBanner'
 import { NAV } from './nav'
 import { currentTheme, saveTheme } from './theme'
@@ -55,6 +56,7 @@ function Account() {
       <div className="px-3 pb-2">
         <p className="truncate font-medium">{user?.name}</p>
         <p className="truncate text-[13px] text-muted">{user?.email}</p>
+        <BackendStatus />
       </div>
       <button
         type="button"
@@ -97,7 +99,10 @@ export function AppLayout() {
       >
         Skip to content
       </a>
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
+      <aside
+        aria-label="Sidebar"
+        className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface lg:flex"
+      >
         <div className="px-6 pt-5 pb-2">
           <Brand />
         </div>
@@ -105,7 +110,7 @@ export function AppLayout() {
         <Account />
       </aside>
 
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-2.5 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-2.5 lg:hidden">
         <Brand />
         <button
           type="button"
@@ -115,7 +120,7 @@ export function AppLayout() {
         >
           <Menu aria-hidden className="size-6" />
         </button>
-      </div>
+      </header>
       {menuOpen && (
         <Modal drawer title="Menu" onClose={() => setMenuOpen(false)}>
           <Navigation onNavigate={() => setMenuOpen(false)} />

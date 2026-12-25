@@ -20,4 +20,10 @@ export function showFormError<T extends FieldValues>(
   }
 }
 
+/** A 404 from login or register means the backend has no such endpoint yet, not a missing record. */
+export const explainMissingAuth = (error: unknown) =>
+  error instanceof ApiError && error.status === 404
+    ? new ApiError(404, 'The backend doesn’t support accounts yet.')
+    : error
+
 export const optionalText = (value: string) => value.trim() || null

@@ -167,7 +167,8 @@ MaintenanceWindow is the table row plus `service_name`, newest `starts_at` first
 
 ## 9. Analytics
 
-All take `range` (`24h`, `7d` or `30d`). Points are hourly for `24h` and daily otherwise.
+All take `range` (`24h`, `7d` or `30d`). Points are hourly for `24h` and daily
+otherwise, a day being a UTC day. Periods without checks are included, so there are no gaps.
 Percentages run from 0 to 100, and are `null` when there were no checks to count.
 
 | Method | Path | Success |
@@ -201,4 +202,5 @@ These are assumptions for the backend developer to confirm:
 3. **Availability** leaves out maintenance checks.
 4. **Incident threshold:** how many failures in a row open an incident. The demo data
    uses 3. The frontend does not depend on the number.
-5. **Targets:** where the approved list comes from, as there is no table for it.
+5. **Deactivating a group** does not change its services. It only stops new ones being added.
+6. **Targets:** where the approved list comes from, as there is no table for it.

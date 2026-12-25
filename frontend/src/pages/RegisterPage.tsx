@@ -8,7 +8,7 @@ import { api } from '../api'
 import { useAuth } from '../auth/auth-context'
 import { Input } from '../components/form'
 import { Alert, Button, TextLink } from '../components/ui'
-import { showFormError } from '../lib/forms'
+import { explainMissingAuth, showFormError } from '../lib/forms'
 import { AuthLayout } from './AuthLayout'
 
 // Lengths match the users table.
@@ -34,7 +34,7 @@ export function RegisterPage() {
       return api.auth.login({ email, password })
     },
     onSuccess: signIn,
-    onError: (error) => showFormError(error, setError, ['name', 'email', 'password']),
+    onError: (error) => showFormError(explainMissingAuth(error), setError, ['name', 'email', 'password']),
   })
   const { errors } = formState
 

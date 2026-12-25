@@ -11,10 +11,13 @@ interface Column {
   hidden?: boolean
 }
 
-/** Scrolls sideways on narrow screens; the focusable wrapper lets keyboards scroll it too. */
+/**
+ * Scrolls sideways on narrow screens; the focusable wrapper lets keyboards scroll it too.
+ * It is "relative" to hold the hidden labels, which would otherwise widen the page.
+ */
 export function Table({ label, columns, children }: { label: string; columns: Column[]; children: ReactNode }) {
   return (
-    <div role="region" aria-label={`${label} table`} tabIndex={0} className="overflow-x-auto">
+    <div role="region" aria-label={`${label} table`} tabIndex={0} className="relative overflow-x-auto">
       <table aria-label={label} className="w-full border-collapse text-left">
         <thead className="border-y border-line bg-subtle text-[13px] text-muted">
           <tr>

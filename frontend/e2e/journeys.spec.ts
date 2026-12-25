@@ -1,0 +1,85 @@
+import { expect, test } from '@playwright/test'
+
+import { open, signIn, startSignedIn } from './helpers'
+
+test('sign in, set up a new service, and sign out', async ({ page }) => {
+  await signIn(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+
+  await nav.getByRole('link', { name: 'Groups' }).click()
+  await page.getByRole('button', { name: 'New group' }).click()
+  await page.getByLabel('Name').fill('Partners')
+  await page.getByRole('button', { name: 'Create group' }).click()
+  await expect(page.getByRole('cell', { name: 'Partners', exact: true })).toBeVisible()
+
+  await nav.getByRole('link', { name: 'Services' }).click()
+  await page.getByRole('link', { name: 'New service' }).click()
+  await page.getByLabel('Name').fill('Partner feed')
+  await page.getByLabel('Group').selectOption('Partners')
+  await page.getByLabel('Target').selectOption('always-up')
+  await page.getByRole('button', { name: 'Create service' }).click()
+  await expect(page.getByRole('heading', { name: 'Partner feed' })).toBeVisible()
+  await expect(page.getByText('No checks yet').first()).toBeVisible()
+
+  await page.getByLabel('Interval (seconds)').fill('300')
+  await page.getByLabel('Timeout (seconds)').fill('400')
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(page.getByText('Must not be longer than the interval')).toBeVisible()
+  await page.getByLabel('Timeout (seconds)').fill('20')
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(page.getByText('Monitoring settings saved')).toBeVisible()
+
+  await nav.getByRole('link', { name: 'Services' }).click()
+  await page.getByLabel('Search').fill('partner')
+  await expect(page.getByRole('row')).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await page.goto('/services')
+  await expect(page).toHaveURL(/\/login$/)
+})
+
+test('follow a problem from the dashboard to its failed checks', async ({ page }) => {
+  await startSignedIn(page)
+  await open(page, '/', 'Dashboard')
+  await page.getByRole('table', { name: 'Incidents' }).getByRole('link', { name: 'Incident 5' }).click()
+  await expect(page.getByRole('list', { name: 'Timeline' })).toContainText('3 checks failed in a row')
+  await expect(page.getByRole('table', { name: 'Check results' })).toContainText('Failure')
+  await page.getByRole('link', { name: 'Checkout API' }).click()
+  await expect(page.getByRole('heading', { name: 'Checkout API' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Incident 5' })).toBeVisible()
+})
+
+test('schedule maintenance, then cancel it', async ({ page }) => {
+  await startSignedIn(page)
+  await open(page, '/maintenance', 'Maintenance')
+  await page.getByRole('button', { name: 'New window' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Service').selectOption('Billing API')
+  await dialog.getByLabel('Name').fill('Invoice run')
+  await dialog.getByLabel('Starts').fill('2099-01-10T10:00')
+  await dialog.getByLabel('Ends').fill('2099-01-10T12:00')
+  await dialog.getByRole('button', { name: 'Schedule' }).click()
+  const row = page.getByRole('row').filter({ hasText: 'Invoice run' })
+  await expect(row).toContainText('Scheduled')
+  await expect(row).toContainText('10 Jan 2099, 10:00')
+  await row.getByRole('button', { name: 'Cancel Invoice run' }).click()
+  await page.getByRole('button', { name: 'Cancel window' }).click()
+  await expect(row).toContainText('Cancelled')
+})
+
+test('create a channel and a rule that uses it', async ({ page }) => {
+  await startSignedIn(page)
+  await open(page, '/notifications', 'Notifications')
+  await page.getByRole('button', { name: 'New channel' }).click()
+  await page.getByLabel('Name').fill('Night shift')
+  await page.getByLabel('Email address').fill('night@servicepulse.test')
+  await page.getByRole('button', { name: 'Create channel' }).click()
+  await page.getByRole('button', { name: 'Rules' }).click()
+  await page.getByRole('button', { name: 'New rule' }).click()
+  await page.getByLabel('Service').selectOption('Billing API')
+  await page.getByLabel('Send to').selectOption('Night shift')
+  await page.getByRole('button', { name: 'Create rule' }).click()
+  await expect(page.getByRole('row').filter({ hasText: 'Night shift' })).toContainText('Billing API')
+})

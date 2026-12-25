@@ -72,7 +72,7 @@ test('a confirmation shows its error and can be cancelled', async () => {
 
 test('demo data is labelled only when it is on', () => {
   const { rerender } = render(<DemoBanner show />)
-  expect(screen.getByRole('note')).toHaveTextContent('not real monitoring results')
+  expect(screen.getByRole('complementary')).toHaveTextContent('not real monitoring results')
   rerender(<DemoBanner />)
-  expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
 })

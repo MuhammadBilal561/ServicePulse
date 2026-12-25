@@ -9,7 +9,7 @@ import { useAuth } from '../auth/auth-context'
 import { Input } from '../components/form'
 import { Alert, Button, TextLink } from '../components/ui'
 import { isDemo } from '../layout/DemoBanner'
-import { showFormError } from '../lib/forms'
+import { explainMissingAuth, showFormError } from '../lib/forms'
 import { AuthLayout } from './AuthLayout'
 
 const schema = z.object({
@@ -27,7 +27,7 @@ export function LoginPage() {
   const login = useMutation({
     mutationFn: api.auth.login,
     onSuccess: signIn,
-    onError: (error) => showFormError(error, setError, ['email', 'password']),
+    onError: (error) => showFormError(explainMissingAuth(error), setError, ['email', 'password']),
   })
   const { errors } = formState
 

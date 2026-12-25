@@ -35,6 +35,13 @@ test('a wrong password shows the reason and is not called an expired session', a
   expect(screen.queryByText(/session has expired/)).not.toBeInTheDocument()
 })
 
+test('a backend without accounts is explained', async () => {
+  server.use(http.post(`${API}/auth/login`, () => HttpResponse.json({ detail: 'Not Found' }, { status: 404 })))
+  const { user } = renderApp('/login', { signedIn: false })
+  await fillLogin(user)
+  expect(await screen.findByRole('alert')).toHaveTextContent('The backend doesn’t support accounts yet.')
+})
+
 test('registering checks the passwords, then signs the new user in', async () => {
   const { user } = renderApp('/register', { signedIn: false })
   await user.type(await screen.findByLabelText('Name'), 'New Person')

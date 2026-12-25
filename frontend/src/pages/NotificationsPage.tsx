@@ -12,7 +12,7 @@ const TABS = [
 
 export function NotificationsPage() {
   const filters = useFilters()
-  const { id: current, label, Content } = TABS.find((tab) => tab.id === filters.get('tab')) ?? TABS[0]
+  const { id: current, Content } = TABS.find((tab) => tab.id === filters.get('tab')) ?? TABS[0]
   return (
     <>
       <PageHeader title="Notifications" description="Who is told when an incident opens or is resolved." />
@@ -31,9 +31,7 @@ export function NotificationsPage() {
           </button>
         ))}
       </div>
-      <section aria-label={label}>
-        <Content />
-      </section>
+      <Content />
     </>
   )
 }
