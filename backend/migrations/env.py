@@ -2,6 +2,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
+import app.models  # noqa: F401  # Register all model tables on Base.metadata.
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.session import engine
