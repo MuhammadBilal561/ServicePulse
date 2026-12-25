@@ -1,18 +1,18 @@
 /** DEMO DATA. Answers the calls in docs/api-contract.md from the in-memory database. */
 import { http, HttpResponse, type HttpHandler } from 'msw/http'
 
-import type {
-  CheckResult,
-  Incident,
-  Service,
-  ServiceStatus,
-  TimeRange,
-  TimeseriesPoint,
-  User,
-} from '../api/types'
+import type { CheckResult, Incident, Service, ServiceStatus, TimeRange, TimeseriesPoint, User } from '../api/types'
 import { createDb, type Db } from './db'
 
-export const DEMO_AREAS = ['auth', 'services', 'monitoring', 'incidents', 'maintenance', 'notifications', 'analytics'] as const
+export const DEMO_AREAS = [
+  'auth',
+  'services',
+  'monitoring',
+  'incidents',
+  'maintenance',
+  'notifications',
+  'analytics',
+] as const
 export type DemoArea = (typeof DEMO_AREAS)[number]
 
 export function parseAreas(value: string | undefined): DemoArea[] {
@@ -69,7 +69,10 @@ const ownServices = (user: User) => {
 }
 const serviceName = (id: number) => db.services.find((s) => s.service_id === id)?.name ?? ''
 const channelName = (id: number) => db.channels.find((c) => c.channel_id === id)?.name ?? ''
-const withService = <T extends { service_id: number }>(row: T) => ({ ...row, service_name: serviceName(row.service_id) })
+const withService = <T extends { service_id: number }>(row: T) => ({
+  ...row,
+  service_name: serviceName(row.service_id),
+})
 
 function readService(row: Db['services'][number]): Service {
   const config = db.configs.find((c) => c.service_id === row.service_id)
@@ -188,7 +191,10 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
     ],
 
     services: [
-      http.get(url('/service-groups'), secured(({ user }) => HttpResponse.json(ownGroups(user).map(readGroup)))),
+      http.get(
+        url('/service-groups'),
+        secured(({ user }) => HttpResponse.json(ownGroups(user).map(readGroup))),
+      ),
       http.post(
         url('/service-groups'),
         secured(({ user, body }) => {
@@ -221,7 +227,10 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
           return HttpResponse.json(readGroup(group))
         }),
       ),
-      http.get(url('/targets'), secured(() => HttpResponse.json(db.targets))),
+      http.get(
+        url('/targets'),
+        secured(() => HttpResponse.json(db.targets)),
+      ),
       http.get(
         url('/services'),
         secured(({ user, query }) => {
@@ -245,8 +254,10 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
       http.post(
         url('/services'),
         secured(({ user, body }) => {
-          if (!ownGroups(user).some((g) => g.group_id === body.group_id)) return invalid('group_id', 'Choose one of your groups')
-          if (!db.targets.some((t) => t.target_key === body.target_key)) return invalid('target_key', 'Choose an approved target')
+          if (!ownGroups(user).some((g) => g.group_id === body.group_id))
+            return invalid('group_id', 'Choose one of your groups')
+          if (!db.targets.some((t) => t.target_key === body.target_key))
+            return invalid('target_key', 'Choose an approved target')
           if (db.services.some((s) => s.group_id === body.group_id && sameName(s.name, body.name))) {
             return fail(409, 'A service with this name already exists in the group.')
           }
@@ -263,7 +274,15 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
             updated_at: now,
           }
           db.services.push(row)
-          db.configs.push({ config_id: service_id, service_id, interval_seconds: 60, timeout_seconds: 10, is_enabled: true, created_at: now, updated_at: now })
+          db.configs.push({
+            config_id: service_id,
+            service_id,
+            interval_seconds: 60,
+            timeout_seconds: 10,
+            is_enabled: true,
+            created_at: now,
+            updated_at: now,
+          })
           return HttpResponse.json(readService(row), { status: 201 })
         }),
       ),
@@ -293,21 +312,25 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
       http.get(
         url('/services/:id/monitor-config'),
         secured(({ user, id }) => {
-          const config = ownServices(user).some((s) => s.service_id === id) && db.configs.find((c) => c.service_id === id)
+          const config =
+            ownServices(user).some((s) => s.service_id === id) && db.configs.find((c) => c.service_id === id)
           return config ? HttpResponse.json(config) : notFound()
         }),
       ),
       http.put(
         url('/services/:id/monitor-config'),
         secured(({ user, id, body }) => {
-          const config = ownServices(user).some((s) => s.service_id === id) && db.configs.find((c) => c.service_id === id)
+          const config =
+            ownServices(user).some((s) => s.service_id === id) && db.configs.find((c) => c.service_id === id)
           if (!config) return notFound()
           if (!(Number(body.interval_seconds) > 0)) return invalid('interval_seconds', 'Must be above 0')
           if (!(Number(body.timeout_seconds) > 0)) return invalid('timeout_seconds', 'Must be above 0')
           if (Number(body.timeout_seconds) > Number(body.interval_seconds)) {
             return invalid('timeout_seconds', 'Must not exceed the interval')
           }
-          Object.assign(config, pick(body, ['interval_seconds', 'timeout_seconds', 'is_enabled']), { updated_at: nowIso() })
+          Object.assign(config, pick(body, ['interval_seconds', 'timeout_seconds', 'is_enabled']), {
+            updated_at: nowIso(),
+          })
           return HttpResponse.json(config)
         }),
       ),
@@ -382,7 +405,8 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
       http.post(
         url('/maintenance-windows'),
         secured(({ user, body }) => {
-          if (!ownServices(user).some((s) => s.service_id === body.service_id)) return invalid('service_id', 'Choose one of your services')
+          if (!ownServices(user).some((s) => s.service_id === body.service_id))
+            return invalid('service_id', 'Choose one of your services')
           if (String(body.starts_at) >= String(body.ends_at)) return invalid('ends_at', 'Must be after the start')
           const now = nowIso()
           const row = {
@@ -455,12 +479,14 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
       http.post(
         url('/notification-rules'),
         secured(({ user, body }) => {
-          if (!ownServices(user).some((s) => s.service_id === body.service_id)) return invalid('service_id', 'Choose one of your services')
+          if (!ownServices(user).some((s) => s.service_id === body.service_id))
+            return invalid('service_id', 'Choose one of your services')
           if (!db.channels.some((c) => c.channel_id === body.channel_id && c.user_id === user.user_id)) {
             return invalid('channel_id', 'Choose one of your channels')
           }
           const duplicate = db.rules.some(
-            (r) => r.service_id === body.service_id && r.channel_id === body.channel_id && r.event_type === body.event_type,
+            (r) =>
+              r.service_id === body.service_id && r.channel_id === body.channel_id && r.event_type === body.event_type,
           )
           if (duplicate) return fail(409, 'This rule already exists.')
           const now = nowIso()
@@ -495,7 +521,9 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
             .flatMap((log) => {
               const rule = db.rules.find((r) => r.rule_id === log.rule_id)
               if (!rule || !own.has(rule.service_id) || (status && log.status !== status)) return []
-              return [{ ...log, service_name: serviceName(rule.service_id), channel_name: channelName(rule.channel_id) }]
+              return [
+                { ...log, service_name: serviceName(rule.service_id), channel_name: channelName(rule.channel_id) },
+              ]
             })
             .sort((a, b) => b.created_at.localeCompare(a.created_at))
           return paged(items, query)
@@ -510,9 +538,12 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
           const services = ownServices(user).map(readService)
           const own = new Set(services.map((s) => s.service_id))
           const since = sinceIso(readRange(query))
-          const { success, failure, maintenance: _maintenance, ...stats } = measure(
-            db.checks.filter((c) => own.has(c.service_id) && c.checked_at >= since),
-          )
+          const {
+            success,
+            failure,
+            maintenance: _maintenance,
+            ...stats
+          } = measure(db.checks.filter((c) => own.has(c.service_id) && c.checked_at >= since))
           const count = (status: ServiceStatus) => services.filter((s) => s.current_status === status).length
           return HttpResponse.json({
             total_services: services.length,
@@ -550,9 +581,12 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
           const since = sinceIso(readRange(query))
           return HttpResponse.json(
             ownServices(user).map((s) => {
-              const { success, failure, maintenance: _maintenance, ...stats } = measure(
-                db.checks.filter((c) => c.service_id === s.service_id && c.checked_at >= since),
-              )
+              const {
+                success,
+                failure,
+                maintenance: _maintenance,
+                ...stats
+              } = measure(db.checks.filter((c) => c.service_id === s.service_id && c.checked_at >= since))
               return {
                 service_id: s.service_id,
                 service_name: s.name,
@@ -560,7 +594,8 @@ export function createHandlers(areas: readonly DemoArea[] = DEMO_AREAS): HttpHan
                 ...stats,
                 total_checks: success + failure,
                 failed_checks: failure,
-                incident_count: db.incidents.filter((i) => i.service_id === s.service_id && i.started_at >= since).length,
+                incident_count: db.incidents.filter((i) => i.service_id === s.service_id && i.started_at >= since)
+                  .length,
               }
             }),
           )

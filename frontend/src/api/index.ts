@@ -133,8 +133,7 @@ export const api = {
   maintenance: {
     list: (filters: Paging & { service_id?: number }, signal?: Signal) =>
       request<Page<MaintenanceWindow>>('/maintenance-windows', { query: { ...filters }, signal }),
-    create: (body: MaintenanceInput) =>
-      request<MaintenanceWindow>('/maintenance-windows', { method: 'POST', body }),
+    create: (body: MaintenanceInput) => request<MaintenanceWindow>('/maintenance-windows', { method: 'POST', body }),
     update: (id: number, body: Partial<Omit<MaintenanceInput, 'service_id'> & { is_active: boolean }>) =>
       request<MaintenanceWindow>(`/maintenance-windows/${id}`, { method: 'PATCH', body }),
   },
@@ -145,8 +144,7 @@ export const api = {
     updateChannel: (id: number, body: Partial<Omit<ChannelInput, 'channel_type'> & { is_active: boolean }>) =>
       request<NotificationChannel>(`/notification-channels/${id}`, { method: 'PATCH', body }),
     rules: (signal?: Signal) => request<NotificationRule[]>('/notification-rules', { signal }),
-    createRule: (body: RuleInput) =>
-      request<NotificationRule>('/notification-rules', { method: 'POST', body }),
+    createRule: (body: RuleInput) => request<NotificationRule>('/notification-rules', { method: 'POST', body }),
     updateRule: (id: number, body: { is_enabled: boolean }) =>
       request<NotificationRule>(`/notification-rules/${id}`, { method: 'PATCH', body }),
     logs: (filters: Paging & { status?: LogStatus }, signal?: Signal) =>

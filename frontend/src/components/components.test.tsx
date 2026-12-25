@@ -42,7 +42,11 @@ test('pagination stops at both ends and recovers from a page that is too high', 
 
 test('a busy button cannot be pressed twice', async () => {
   const onClick = vi.fn()
-  render(<Button busy onClick={onClick}>Save</Button>)
+  render(
+    <Button busy onClick={onClick}>
+      Save
+    </Button>,
+  )
   await userEvent.click(screen.getByRole('button', { name: 'Save' }))
   expect(onClick).not.toHaveBeenCalled()
 })
@@ -50,7 +54,13 @@ test('a busy button cannot be pressed twice', async () => {
 test('a confirmation shows its error and can be cancelled', async () => {
   const onClose = vi.fn()
   render(
-    <ConfirmDialog title="Deactivate?" confirmLabel="Deactivate" error="It failed" onConfirm={vi.fn()} onClose={onClose}>
+    <ConfirmDialog
+      title="Deactivate?"
+      confirmLabel="Deactivate"
+      error="It failed"
+      onConfirm={vi.fn()}
+      onClose={onClose}
+    >
       Checks will stop.
     </ConfirmDialog>,
   )

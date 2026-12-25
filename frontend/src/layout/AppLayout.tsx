@@ -48,7 +48,8 @@ function Account() {
   const { user, signOut } = useAuth()
   const [theme, setTheme] = useState(currentTheme)
   const next = theme === 'dark' ? 'light' : 'dark'
-  const button = 'flex min-h-9 w-full items-center gap-3 rounded-md px-3 py-1.5 font-medium text-muted hover:bg-subtle hover:text-ink'
+  const button =
+    'flex min-h-9 w-full items-center gap-3 rounded-md px-3 py-1.5 font-medium text-muted hover:bg-subtle hover:text-ink'
   return (
     <div className="border-t border-line p-3">
       <div className="px-3 pb-2">
@@ -90,7 +91,10 @@ export function AppLayout() {
 
   return (
     <div className="min-h-dvh lg:pl-60">
-      <a href="#main" className="sr-only z-50 rounded bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
         Skip to content
       </a>
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
@@ -103,7 +107,12 @@ export function AppLayout() {
 
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-2.5 lg:hidden">
         <Brand />
-        <button type="button" aria-label="Open menu" onClick={() => setMenuOpen(true)} className="rounded-md p-2 hover:bg-subtle">
+        <button
+          type="button"
+          aria-label="Open menu"
+          onClick={() => setMenuOpen(true)}
+          className="rounded-md p-2 hover:bg-subtle"
+        >
           <Menu aria-hidden className="size-6" />
         </button>
       </div>

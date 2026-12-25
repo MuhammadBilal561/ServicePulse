@@ -47,12 +47,27 @@ export function Input({ label, hint, error, optional, className, ...rest }: Fiel
   return wrap(<input {...rest} {...props} />)
 }
 
-export function Textarea({ label, hint, error, optional, className, ...rest }: FieldProps & ComponentProps<'textarea'>) {
+export function Textarea({
+  label,
+  hint,
+  error,
+  optional,
+  className,
+  ...rest
+}: FieldProps & ComponentProps<'textarea'>) {
   const { wrap, props } = useField({ label, hint, error, optional, className })
   return wrap(<textarea rows={3} {...rest} {...props} />)
 }
 
-export function Select({ label, hint, error, optional, className, children, ...rest }: FieldProps & ComponentProps<'select'>) {
+export function Select({
+  label,
+  hint,
+  error,
+  optional,
+  className,
+  children,
+  ...rest
+}: FieldProps & ComponentProps<'select'>) {
   const { wrap, props } = useField({ label, hint, error, optional, className })
   return wrap(
     <select {...rest} {...props}>
@@ -92,7 +107,11 @@ export function FilterBar({ children, onClear }: { children: ReactNode; onClear?
     <div className="mb-4 flex flex-wrap items-end gap-3 [&>div]:w-full sm:[&>div]:w-48">
       {children}
       {onClear && (
-        <button type="button" onClick={onClear} className="min-h-10 rounded-md px-2 font-medium text-link hover:underline">
+        <button
+          type="button"
+          onClick={onClear}
+          className="min-h-10 rounded-md px-2 font-medium text-link hover:underline"
+        >
           Clear filters
         </button>
       )}

@@ -22,7 +22,14 @@ interface ButtonProps extends ComponentProps<'button'> {
   busy?: boolean
 }
 
-export function Button({ variant = 'primary', small = false, busy = false, className, children, ...props }: ButtonProps) {
+export function Button({
+  variant = 'primary',
+  small = false,
+  busy = false,
+  className,
+  children,
+  ...props
+}: ButtonProps) {
   return (
     <button
       type="button"
@@ -37,7 +44,12 @@ export function Button({ variant = 'primary', small = false, busy = false, class
   )
 }
 
-export function ButtonLink({ variant = 'primary', small = false, className, ...props }: LinkProps & { variant?: Variant; small?: boolean; className?: string }) {
+export function ButtonLink({
+  variant = 'primary',
+  small = false,
+  className,
+  ...props
+}: LinkProps & { variant?: Variant; small?: boolean; className?: string }) {
   return <Link {...props} className={buttonClass(variant, small, className)} />
 }
 
@@ -45,7 +57,15 @@ export function TextLink({ className = '', ...props }: LinkProps & { className?:
   return <Link {...props} className={`font-medium text-link hover:underline ${className}`} />
 }
 
-export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string
+  description?: ReactNode
+  actions?: ReactNode
+}) {
   return (
     <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
       <title>{`${title} · ServicePulse`}</title>
@@ -80,7 +100,9 @@ export function Card({ title, description, actions, flush, className = '', child
           {actions}
         </div>
       )}
-      <div className={flush ? '' : `px-4 pb-4 sm:px-5 sm:pb-5 ${title || actions ? '' : 'pt-4 sm:pt-5'}`}>{children}</div>
+      <div className={flush ? '' : `px-4 pb-4 sm:px-5 sm:pb-5 ${title || actions ? '' : 'pt-4 sm:pt-5'}`}>
+        {children}
+      </div>
     </section>
   )
 }

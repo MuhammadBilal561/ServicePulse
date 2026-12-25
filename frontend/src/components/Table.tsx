@@ -35,7 +35,17 @@ export function Table({ label, columns, children }: { label: string; columns: Co
   )
 }
 
-export function Td({ children, numeric, wrap, className = '' }: { children: ReactNode; numeric?: boolean; wrap?: boolean; className?: string }) {
+export function Td({
+  children,
+  numeric,
+  wrap,
+  className = '',
+}: {
+  children: ReactNode
+  numeric?: boolean
+  wrap?: boolean
+  className?: string
+}) {
   return (
     <td
       className={`px-4 py-3 align-top sm:px-5 ${numeric ? 'text-right tabular-nums' : ''} ${
@@ -59,7 +69,10 @@ export function Pagination({ page, pageSize, total, onChange }: PaginationProps)
   if (total === 0) return null
   const first = (page - 1) * pageSize + 1
   return (
-    <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-5">
+    <nav
+      aria-label="Pages"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-5"
+    >
       <p className="text-muted" aria-live="polite">
         {first > total
           ? `No results on this page (${formatNumber(total)} in total)`

@@ -49,7 +49,12 @@ export function Modal({ title, onClose, children, drawer = false }: ModalProps) 
           <h2 id={titleId} className="text-lg font-semibold">
             {title}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="-m-1 rounded p-1.5 text-muted hover:bg-subtle">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="-m-1 rounded p-1.5 text-muted hover:bg-subtle"
+          >
             <X aria-hidden className="size-5" />
           </button>
         </div>

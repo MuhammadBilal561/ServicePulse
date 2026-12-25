@@ -24,6 +24,24 @@ export const routes: RouteObject[] = [
             element: <AppLayout />,
             children: [
               { path: '/', element: <PageHeader title="Dashboard" /> },
+              {
+                path: '/services',
+                lazy: async () => ({ Component: (await import('./pages/ServicesPage')).ServicesPage }),
+              },
+              {
+                path: '/services/new',
+                lazy: async () => ({ Component: (await import('./pages/ServiceFormPage')).NewServicePage }),
+              },
+              {
+                path: '/services/:id',
+                lazy: async () => ({ Component: (await import('./pages/ServicePage')).ServicePage }),
+              },
+              {
+                path: '/services/:id/edit',
+                lazy: async () => ({ Component: (await import('./pages/ServiceFormPage')).EditServicePage }),
+              },
+              { path: '/groups', lazy: async () => ({ Component: (await import('./pages/GroupsPage')).GroupsPage }) },
+              { path: '/checks', lazy: async () => ({ Component: (await import('./pages/ChecksPage')).ChecksPage }) },
               { path: '*', element: <NotFoundPage /> },
             ],
           },

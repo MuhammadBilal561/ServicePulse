@@ -32,13 +32,33 @@ export function LoginPage() {
   const { errors } = formState
 
   return (
-    <AuthLayout title="Sign in" footer={<>New here? <TextLink to="/register" state={location.state}>Create an account</TextLink></>}>
+    <AuthLayout
+      title="Sign in"
+      footer={
+        <>
+          New here?{' '}
+          <TextLink to="/register" state={location.state}>
+            Create an account
+          </TextLink>
+        </>
+      }
+    >
       <form noValidate className="space-y-4" onSubmit={handleSubmit((values) => login.mutate(values))}>
-        {ended === 'expired' && !errors.root && <Alert tone="info">Your session has expired. Sign in again to continue.</Alert>}
+        {ended === 'expired' && !errors.root && (
+          <Alert tone="info">Your session has expired. Sign in again to continue.</Alert>
+        )}
         {errors.root && <Alert>{errors.root.message}</Alert>}
         <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <Input label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
-        <Button type="submit" busy={login.isPending} className="w-full">Sign in</Button>
+        <Input
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <Button type="submit" busy={login.isPending} className="w-full">
+          Sign in
+        </Button>
         {isDemo && <p className="text-[13px] text-muted">The demo account is in the frontend README.</p>}
       </form>
     </AuthLayout>

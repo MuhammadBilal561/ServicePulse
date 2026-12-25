@@ -20,7 +20,11 @@ test('sends the token, the JSON body and only the filters that are set', async (
       return HttpResponse.json({ ok: true })
     }),
   )
-  const result = await request('/thing', { method: 'POST', body: { a: 1 }, query: { page: 2, search: '', status: undefined, is_active: false } })
+  const result = await request('/thing', {
+    method: 'POST',
+    body: { a: 1 },
+    query: { page: 2, search: '', status: undefined, is_active: false },
+  })
   expect(result).toEqual({ ok: true })
   expect(seen?.auth).toBe('Bearer abc')
   expect(seen?.body).toEqual({ a: 1 })

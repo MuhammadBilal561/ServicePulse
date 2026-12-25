@@ -28,7 +28,10 @@ export function QueryView<T>({ query, children, loading }: Props<T>) {
           </Alert>
         </div>
       )}
-      <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined} aria-busy={query.isPlaceholderData || undefined}>
+      <div
+        className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+        aria-busy={query.isPlaceholderData || undefined}
+      >
         {children(query.data)}
       </div>
     </>

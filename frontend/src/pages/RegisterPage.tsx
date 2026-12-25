@@ -39,14 +39,39 @@ export function RegisterPage() {
   const { errors } = formState
 
   return (
-    <AuthLayout title="Create an account" footer={<>Already registered? <TextLink to="/login" state={location.state}>Sign in</TextLink></>}>
+    <AuthLayout
+      title="Create an account"
+      footer={
+        <>
+          Already registered?{' '}
+          <TextLink to="/login" state={location.state}>
+            Sign in
+          </TextLink>
+        </>
+      }
+    >
       <form noValidate className="space-y-4" onSubmit={handleSubmit((values) => create.mutate(values))}>
         {errors.root && <Alert>{errors.root.message}</Alert>}
         <Input label="Name" autoComplete="name" error={errors.name?.message} {...register('name')} />
         <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <Input label="Password" type="password" autoComplete="new-password" hint="At least 8 characters" error={errors.password?.message} {...register('password')} />
-        <Input label="Confirm password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
-        <Button type="submit" busy={create.isPending} className="w-full">Create account</Button>
+        <Input
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          hint="At least 8 characters"
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <Input
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirm?.message}
+          {...register('confirm')}
+        />
+        <Button type="submit" busy={create.isPending} className="w-full">
+          Create account
+        </Button>
       </form>
     </AuthLayout>
   )

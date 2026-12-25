@@ -74,14 +74,88 @@ interface Seed {
 }
 
 const SEEDS: Seed[] = [
-  { name: 'Shop website', group: 1, target: 'shop-web', description: 'Public storefront pages', interval: 900, timeout: 10, latency: 180, outages: [[480, 2]] },
-  { name: 'Checkout API', group: 1, target: 'checkout-api', description: 'Creates and confirms orders', interval: 900, timeout: 10, latency: 340, outages: [[220, 4], [1.6, 2]] },
-  { name: 'Product search', group: 1, target: 'search-api', description: null, interval: 900, timeout: 5, latency: 120, outages: [[125, 3]] },
-  { name: 'Staff portal', group: 2, target: 'staff-portal', description: 'Sign-in and staff tools', interval: 900, timeout: 15, latency: 260 },
-  { name: 'Billing API', group: 2, target: 'billing-api', description: 'Invoices and payments', interval: 900, timeout: 10, latency: 410, outages: [[290, 2]] },
-  { name: 'Reports API', group: 3, target: 'reports-api', description: null, interval: 1800, timeout: 30, latency: 720 },
-  { name: 'Legacy export', group: 3, target: 'legacy-export', description: 'Being replaced by the Reports API', interval: 1800, timeout: 30, latency: 950, enabled: false, lastCheck: 50 },
-  { name: 'Event intake', group: 3, target: 'event-intake', description: 'Added recently', interval: 900, timeout: 10, latency: 90, lastCheck: null },
+  {
+    name: 'Shop website',
+    group: 1,
+    target: 'shop-web',
+    description: 'Public storefront pages',
+    interval: 900,
+    timeout: 10,
+    latency: 180,
+    outages: [[480, 2]],
+  },
+  {
+    name: 'Checkout API',
+    group: 1,
+    target: 'checkout-api',
+    description: 'Creates and confirms orders',
+    interval: 900,
+    timeout: 10,
+    latency: 340,
+    outages: [
+      [220, 4],
+      [1.6, 2],
+    ],
+  },
+  {
+    name: 'Product search',
+    group: 1,
+    target: 'search-api',
+    description: null,
+    interval: 900,
+    timeout: 5,
+    latency: 120,
+    outages: [[125, 3]],
+  },
+  {
+    name: 'Staff portal',
+    group: 2,
+    target: 'staff-portal',
+    description: 'Sign-in and staff tools',
+    interval: 900,
+    timeout: 15,
+    latency: 260,
+  },
+  {
+    name: 'Billing API',
+    group: 2,
+    target: 'billing-api',
+    description: 'Invoices and payments',
+    interval: 900,
+    timeout: 10,
+    latency: 410,
+    outages: [[290, 2]],
+  },
+  {
+    name: 'Reports API',
+    group: 3,
+    target: 'reports-api',
+    description: null,
+    interval: 1800,
+    timeout: 30,
+    latency: 720,
+  },
+  {
+    name: 'Legacy export',
+    group: 3,
+    target: 'legacy-export',
+    description: 'Being replaced by the Reports API',
+    interval: 1800,
+    timeout: 30,
+    latency: 950,
+    enabled: false,
+    lastCheck: 50,
+  },
+  {
+    name: 'Event intake',
+    group: 3,
+    target: 'event-intake',
+    description: 'Added recently',
+    interval: 900,
+    timeout: 10,
+    latency: 90,
+    lastCheck: null,
+  },
 ]
 
 export function createDb(now = Date.now()): Db {
@@ -91,7 +165,14 @@ export function createDb(now = Date.now()): Db {
   const db: Db = {
     users: [{ user_id: 1, ...DEMO_USER, role: 'user', is_active: true, created_at: old }],
     groups: [
-      { group_id: 1, user_id: 1, name: 'Storefront', description: 'Everything customers see', is_active: true, ...stamps },
+      {
+        group_id: 1,
+        user_id: 1,
+        name: 'Storefront',
+        description: 'Everything customers see',
+        is_active: true,
+        ...stamps,
+      },
       { group_id: 2, user_id: 1, name: 'Internal tools', description: 'Used by staff', is_active: true, ...stamps },
       { group_id: 3, user_id: 1, name: 'Data platform', description: null, is_active: true, ...stamps },
     ],
@@ -107,14 +188,66 @@ export function createDb(now = Date.now()): Db {
     incidents: [],
     events: [],
     windows: [
-      { maintenance_window_id: 1, service_id: 4, name: 'Database upgrade', description: 'Short interruptions are expected', starts_at: iso(now - 40 * MINUTE), ends_at: iso(now + 80 * MINUTE), is_active: true, ...stamps },
-      { maintenance_window_id: 2, service_id: 1, name: 'Theme release', description: null, starts_at: iso(now + 2 * DAY), ends_at: iso(now + 2 * DAY + HOUR), is_active: true, ...stamps },
-      { maintenance_window_id: 3, service_id: 3, name: 'Index rebuild', description: 'Search was offline during the rebuild', starts_at: iso(now - 3 * DAY), ends_at: iso(now - 3 * DAY + 2 * HOUR), is_active: true, ...stamps },
-      { maintenance_window_id: 4, service_id: 6, name: 'Server move', description: 'Postponed', starts_at: iso(now - 6 * DAY), ends_at: iso(now - 6 * DAY + 3 * HOUR), is_active: false, ...stamps },
+      {
+        maintenance_window_id: 1,
+        service_id: 4,
+        name: 'Database upgrade',
+        description: 'Short interruptions are expected',
+        starts_at: iso(now - 40 * MINUTE),
+        ends_at: iso(now + 80 * MINUTE),
+        is_active: true,
+        ...stamps,
+      },
+      {
+        maintenance_window_id: 2,
+        service_id: 1,
+        name: 'Theme release',
+        description: null,
+        starts_at: iso(now + 2 * DAY),
+        ends_at: iso(now + 2 * DAY + HOUR),
+        is_active: true,
+        ...stamps,
+      },
+      {
+        maintenance_window_id: 3,
+        service_id: 3,
+        name: 'Index rebuild',
+        description: 'Search was offline during the rebuild',
+        starts_at: iso(now - 3 * DAY),
+        ends_at: iso(now - 3 * DAY + 2 * HOUR),
+        is_active: true,
+        ...stamps,
+      },
+      {
+        maintenance_window_id: 4,
+        service_id: 6,
+        name: 'Server move',
+        description: 'Postponed',
+        starts_at: iso(now - 6 * DAY),
+        ends_at: iso(now - 6 * DAY + 3 * HOUR),
+        is_active: false,
+        ...stamps,
+      },
     ],
     channels: [
-      { channel_id: 1, user_id: 1, name: 'On-call inbox', channel_type: 'email', config: { address: 'oncall@servicepulse.test' }, is_active: true, ...stamps },
-      { channel_id: 2, user_id: 1, name: 'Team webhook', channel_type: 'webhook', config: { url: 'https://hooks.servicepulse.test/incidents' }, is_active: true, ...stamps },
+      {
+        channel_id: 1,
+        user_id: 1,
+        name: 'On-call inbox',
+        channel_type: 'email',
+        config: { address: 'oncall@servicepulse.test' },
+        is_active: true,
+        ...stamps,
+      },
+      {
+        channel_id: 2,
+        user_id: 1,
+        name: 'Team webhook',
+        channel_type: 'webhook',
+        config: { url: 'https://hooks.servicepulse.test/incidents' },
+        is_active: true,
+        ...stamps,
+      },
     ],
     rules: [],
     logs: [],
@@ -178,7 +311,11 @@ function seedChecks(db: Db, seed: Seed, service_id: number, now: number) {
       http_status_code: timedOut ? null : failed ? (jitter < 0.7 ? 503 : 500) : 200,
       is_success: !failed,
       is_maintenance,
-      error_message: !failed ? null : timedOut ? `No reply within ${seed.timeout} seconds` : 'The server returned an error',
+      error_message: !failed
+        ? null
+        : timedOut
+          ? `No reply within ${seed.timeout} seconds`
+          : 'The server returned an error',
     })
   }
 }
@@ -220,7 +357,14 @@ function seedIncidents(db: Db) {
   db.incidents.forEach((incident, index) => {
     incident.incident_id = index + 1
     const add = (event_type: 'opened' | 'resolved', result_id: number, event_at: string, description: string) =>
-      db.events.push({ event_id: db.events.length + 1, incident_id: incident.incident_id, result_id, event_type, event_at, description })
+      db.events.push({
+        event_id: db.events.length + 1,
+        incident_id: incident.incident_id,
+        result_id,
+        event_type,
+        event_at,
+        description,
+      })
     add('opened', incident.opened_by_result_id, incident.detected_at, `${FAILURES_TO_OPEN} checks failed in a row`)
     if (incident.resolved_at && incident.resolved_by_result_id) {
       add('resolved', incident.resolved_by_result_id, incident.resolved_at, 'A check succeeded again')

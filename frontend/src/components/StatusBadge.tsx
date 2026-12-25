@@ -25,39 +25,81 @@ export const serviceStatusLabel = (status: ServiceStatus) => SERVICE[status][2]
 
 export function ServiceStatusBadge({ status }: { status: ServiceStatus }) {
   const [icon, color, label] = SERVICE[status]
-  return <Badge icon={icon} color={color}>{label}</Badge>
+  return (
+    <Badge icon={icon} color={color}>
+      {label}
+    </Badge>
+  )
 }
 
 /** A failure during maintenance is shown as maintenance, never as a real failure. */
 export function CheckBadge({ check }: { check: Pick<CheckResult, 'is_success' | 'is_maintenance'> }) {
   if (check.is_maintenance) {
-    return <Badge icon={Wrench} color="text-link">{check.is_success ? 'Maintenance, passed' : 'Maintenance, failed'}</Badge>
+    return (
+      <Badge icon={Wrench} color="text-link">
+        {check.is_success ? 'Maintenance, passed' : 'Maintenance, failed'}
+      </Badge>
+    )
   }
   return check.is_success ? (
-    <Badge icon={CircleCheck} color="text-good">Success</Badge>
+    <Badge icon={CircleCheck} color="text-good">
+      Success
+    </Badge>
   ) : (
-    <Badge icon={CircleX} color="text-critical">Failure</Badge>
+    <Badge icon={CircleX} color="text-critical">
+      Failure
+    </Badge>
   )
 }
 
 export function IncidentBadge({ status }: { status: IncidentStatus }) {
   return status === 'open' ? (
-    <Badge icon={CircleX} color="text-critical">Open</Badge>
+    <Badge icon={CircleX} color="text-critical">
+      Open
+    </Badge>
   ) : (
-    <Badge icon={CircleCheck} color="text-good">Resolved</Badge>
+    <Badge icon={CircleCheck} color="text-good">
+      Resolved
+    </Badge>
   )
 }
 
 export function LogBadge({ status }: { status: LogStatus }) {
-  if (status === 'sent') return <Badge icon={CircleCheck} color="text-good">Sent</Badge>
-  if (status === 'failed') return <Badge icon={CircleX} color="text-critical">Failed</Badge>
-  return <Badge icon={Clock} color="text-neutral">Pending</Badge>
+  if (status === 'sent')
+    return (
+      <Badge icon={CircleCheck} color="text-good">
+        Sent
+      </Badge>
+    )
+  if (status === 'failed')
+    return (
+      <Badge icon={CircleX} color="text-critical">
+        Failed
+      </Badge>
+    )
+  return (
+    <Badge icon={Clock} color="text-neutral">
+      Pending
+    </Badge>
+  )
 }
 
-export function ActiveBadge({ active, on = 'Active', off = 'Inactive' }: { active: boolean; on?: string; off?: string }) {
+export function ActiveBadge({
+  active,
+  on = 'Active',
+  off = 'Inactive',
+}: {
+  active: boolean
+  on?: string
+  off?: string
+}) {
   return active ? (
-    <Badge icon={CircleCheck} color="text-good">{on}</Badge>
+    <Badge icon={CircleCheck} color="text-good">
+      {on}
+    </Badge>
   ) : (
-    <Badge icon={CirclePause} color="text-neutral">{off}</Badge>
+    <Badge icon={CirclePause} color="text-neutral">
+      {off}
+    </Badge>
   )
 }
