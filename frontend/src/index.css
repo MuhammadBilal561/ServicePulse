@@ -1,0 +1,98 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --page: #f6f7f9;
+  --surface: #ffffff;
+  --subtle: #f0f2f5;
+  --line: #e2e5ea;
+  --line-strong: #868d98;
+  --ink: #191919;
+  --muted: #5b626d;
+  --accent: #1757ac;
+  --accent-hover: #0f4a96;
+  --accent-soft: #e6f0fc;
+  --link: #1757ac;
+  --danger: #b42324;
+  --danger-soft: #fdecec;
+  /* Status and chart colours come from a palette checked for colour blindness. */
+  --good: #0aac23;
+  --critical: #dc3c3d;
+  --warning: #fbb315;
+  --neutral: #8a919c;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface: #191919;
+  --subtle: #252525;
+  --line: #303030;
+  --line-strong: #7a7a7a;
+  --ink: #efefef;
+  --muted: #a6a6a6;
+  --accent: #2370cd;
+  --accent-hover: #1b64be;
+  --accent-soft: #12294a;
+  --link: #84b9f3;
+  --danger: #f59a9a;
+  --danger-soft: #3a1717;
+  --neutral: #8f8f8f;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --grid: #303030;
+  --axis: #474747;
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-link: var(--link);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-good: var(--good);
+  --color-critical: var(--critical);
+  --color-warning: var(--warning);
+  --color-neutral: var(--neutral);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink text-sm antialiased;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  main:focus {
+    outline: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,8 @@
+# The root .gitignore hides .env.*; this file holds only a demo switch, no secrets.
+!.env.demo
+
+dist-demo/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
