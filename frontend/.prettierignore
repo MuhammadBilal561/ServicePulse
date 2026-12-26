@@ -1,0 +1,6 @@
+dist
+dist-demo
+demo-public
+package-lock.json
+playwright-report
+test-results
