@@ -159,8 +159,8 @@ A check made while an active maintenance window covers its `checked_at` is store
 
 - They never open an incident, however many fail.
 - They never resolve one, however many succeed. An incident that was open before the window stays open.
-- They are skipped in both counts and do not restart them. Two failures before a window and one
-  after it are three in a row.
+- They are neutral in both counts (approved): they neither add to nor reset the failures or
+  successes in a row. Two failures before a window and one after it are three in a row.
 - They are left out of availability, response times and `current_status`.
 
 Cancelled windows (`is_active` is false) have no effect.
@@ -256,8 +256,5 @@ These are assumptions for the backend developer to confirm:
 2. **CORS:** the backend has no CORS setup. In development Vite proxies `/api` and
    `/health`. In production use the same origin, or allow the frontend origin.
 3. **Availability** leaves out maintenance checks.
-4. **Maintenance and the counts:** the incident thresholds in section 6 are approved. Still to
-   confirm is that maintenance checks are skipped in the counts. The alternative is that a
-   window restarts them.
-5. **Deactivating a group** does not change its services. It only stops new ones being added.
-6. **Targets:** where the approved list comes from, as there is no table for it.
+4. **Deactivating a group** does not change its services. It only stops new ones being added.
+5. **Targets:** where the approved list comes from, as there is no table for it.

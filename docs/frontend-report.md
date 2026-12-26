@@ -54,13 +54,17 @@ All paths start with `/api/v1`. Shapes and rules are in the contract.
 Each finished part can be switched from demo to real data by itself. The
 [frontend README](../frontend/README.md#demo-data) explains how.
 
+## Approved incident rules
+
+- An incident opens after three failed checks in a row and resolves after two successful ones.
+- Maintenance checks are neutral: they neither add to nor reset the failures or successes in a row.
+
 ## Decisions to confirm
 
 - The login token is kept in `sessionStorage`. HttpOnly cookies would be safer.
 - The backend needs CORS if the frontend is served from another origin.
 - Availability leaves out checks made during maintenance.
 - The list of approved targets has no table yet.
-- Maintenance checks are skipped when failures and successes in a row are counted.
 
 ## Known limits
 
